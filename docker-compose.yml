@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  # Main pipeline scheduler
+  pipeline:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./feedback:/app/feedback
+      - ./logs:/app/logs
+    restart: unless-stopped
+    command: python main.py --schedule
+
+  # Review dashboard
+  dashboard:
+    build: .
+    env_file: .env
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./feedback:/app/feedback
+    command: python -m streamlit run review_dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    restart: unless-stopped
